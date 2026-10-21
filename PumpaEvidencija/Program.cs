@@ -1,9 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using PumpaEvidencija.Data;
+
 using MudBlazor.Services;
 
 using PumpaEvidencija.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMudServices();
+
+builder.Services.AddDbContextFactory<AppDbContext>(options =>
+    options.UseSqlite("Data Source=pumpa.db"));
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
