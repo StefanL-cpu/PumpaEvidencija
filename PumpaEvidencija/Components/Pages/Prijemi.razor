@@ -1,0 +1,26 @@
+﻿@page "/prijemi"
+@using Microsoft.EntityFrameworkCore
+@using PumpaEvidencija.Data
+@using PumpaEvidencija.Models
+@inject IDbContextFactory<AppDbContext> DbFactory
+
+<MudText Typo="Typo.h4" Class="mb-4">Rezervoari</MudText>
+
+<MudText>Broj rezervoara: @rezervoari.Count</MudText>
+
+@foreach (var r in rezervoari)
+{
+    <MudText>@r.Oznaka - @r.Gorivo (@r.Kapacitet l) - @r.Pumpa?.Naziv</MudText>
+}
+
+@code {
+    private List<Rezervoar> rezervoari = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = await DbFactory.CreateDbContextAsync();
+        rezervoari = await db.Rezervoari
+            .Include(r => r.Pumpa)
+            .ToListAsync();
+    }
+}

@@ -8,8 +8,8 @@ using PumpaEvidencija.Components;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMudServices();
 
-builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlite("Data Source=pumpa.db"));
+builder.Services.AddDbContextFactory<AppDbContext>(o =>
+    o.UseSqlite(@"Data Source=D:\PumpaEvidencija\PumpaEvidencija\PumpaEvidencija\pumpa.db"));
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
