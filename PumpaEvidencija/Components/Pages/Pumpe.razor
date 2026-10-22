@@ -1,0 +1,30 @@
+﻿@page "/pumpe"
+@using Microsoft.EntityFrameworkCore
+@using PumpaEvidencija.Data
+@using PumpaEvidencija.Models
+@*trazim bazu*@
+@inject IDbContextFactory<AppDbContext> DbFactory 
+
+<MudText Typo="Typo.h4" Class="mb-4">Pumpe</MudText>@*samo html koji ce se prikazati na stranici*@
+<MudText>Broj pumpi: @pumpe.Count</MudText>
+
+@foreach (var p in pumpe) //ispisi listu
+{
+	<MudText>@p.Naziv - @p.Grad</MudText>
+}
+
+
+
+@code {
+	private List<Pumpa> pumpe = new ();//lista za podatke iz baze
+
+
+	protected override async Task OnInitializedAsync()
+	{
+		using var db = await DbFactory.CreateDbContextAsync();
+		pumpe = await db.Pumpe
+		.ToListAsync();
+
+		//include ide samo kada hocu podatke iz druge tabele tj kao JOIN, 
+	}
+}

@@ -2,25 +2,26 @@
 @using Microsoft.EntityFrameworkCore
 @using PumpaEvidencija.Data
 @using PumpaEvidencija.Models
-@inject IDbContextFactory<AppDbContext> DbFactory
+@* trazim bazu *@
+@inject IDbContextFactory<AppDbContext> DbFactory 
 
 <MudText Typo="Typo.h4" Class="mb-4">Rezervoari</MudText>
 
 <MudText>Broj rezervoara: @rezervoari.Count</MudText>
 
-@foreach (var r in rezervoari)
+@foreach (var r in rezervoari) // ispisi listu
 {
     <MudText>@r.Oznaka - @r.Gorivo (@r.Kapacitet l) - @r.Pumpa?.Naziv</MudText>
 }
 
 @code {
-    private List<Rezervoar> rezervoari = new();
+    private List<Rezervoar> rezervoari = new();// lista za podatke iz baze
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync()//kada se stranica otvori napuni listu
     {
         using var db = await DbFactory.CreateDbContextAsync();
         rezervoari = await db.Rezervoari
-            .Include(r => r.Pumpa)
+            .Include(r => r.Pumpa)//include ide samo kada hocu podatke iz druge tabele tj kao JOIN,
             .ToListAsync();
     }
 }
