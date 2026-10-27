@@ -7,20 +7,43 @@
 <MudText Typo="Typo.h4" Class="mb-4">Prevoznici</MudText>
 <MudText>Broj prevoznika: @prevoznici.Count</MudText>
 
-@foreach (var pr in prevoznici) @*ispisi listu*@
+@*ispisi listu*@
+@foreach (var pr in prevoznici) 
 {
 	<MudText>@pr.Naziv</MudText>
 }
 
+<MudTextField Label="Naziv" @bind-Value="noviNaziv"/>
+<MudButton OnClick="Dodaj">Dodaj</MudButton>
+
 @code {
 	private List<Prevoznik> prevoznici = new();//lista za podatke iz baze
+
+	private string noviNaziv = "";//prazna promenljiva za unos novog prevoznika
+
+	private async Task UcitajPrevoznika()
+	{
+		using var db = await DbFactory.CreateDbContextAsync();
+		prevoznici = await db.Prevoznici.ToListAsync();
+
+	}
+
+	private async Task Dodaj()
+	{
+		if (string.IsNullOrWhiteSpace(noviNaziv)) return;
+
+		using var db = await DbFactory.CreateDbContextAsync();
+		db.Prevoznici.Add(new Prevoznik { Naziv = noviNaziv });
+		await db.SaveChangesAsync();
+
+		await UcitajPrevoznika();
+		noviNaziv = "";
+	}
 
 
 	protected override async Task OnInitializedAsync()
 	{
-		using var db = await DbFactory.CreateDbContextAsync();
-		prevoznici = await db.Prevoznici
-		.ToListAsync();
-		//include ide samo kada hocu podatke iz druge tabele tj kao JOIN,
+		await UcitajPrevoznika();
+		// include ide samo kada hocu podatke iz druge tabele, tj. kao JOIN
 	}
 }
