@@ -19,9 +19,10 @@
 
     protected override async Task OnInitializedAsync()//kada se stranica otvori napuni listu
     {
-        using var db = await DbFactory.CreateDbContextAsync();
-        rezervoari = await db.Rezervoari
-            .Include(r => r.Pumpa)//include ide samo kada hocu podatke iz druge tabele tj kao JOIN,
+        using var db = await DbFactory.CreateDbContextAsync();//1.konobar
+        rezervoari = await db.Rezervoari                      //2.stavi na tacnu
+            .Include(r => r.Pumpa)                            //3.odnesi u kuhinju
             .ToListAsync();
+        //include ide samo kada hocu podatke iz druge tabele tj kao JOIN,
     }
 }

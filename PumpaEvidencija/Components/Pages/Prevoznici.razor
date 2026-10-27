@@ -1,0 +1,26 @@
+﻿@page "/prevoznici"
+@using Microsoft.EntityFrameworkCore
+@using PumpaEvidencija.Data
+@using PumpaEvidencija.Models
+@inject IDbContextFactory<AppDbContext> DbFactory
+
+<MudText Typo="Typo.h4" Class="mb-4">Prevoznici</MudText>
+<MudText>Broj prevoznika: @prevoznici.Count</MudText>
+
+@foreach (var pr in prevoznici) @*ispisi listu*@
+{
+	<MudText>@pr.Naziv</MudText>
+}
+
+@code {
+	private List<Prevoznik> prevoznici = new();//lista za podatke iz baze
+
+
+	protected override async Task OnInitializedAsync()
+	{
+		using var db = await DbFactory.CreateDbContextAsync();
+		prevoznici = await db.Prevoznici
+		.ToListAsync();
+		//include ide samo kada hocu podatke iz druge tabele tj kao JOIN,
+	}
+}
