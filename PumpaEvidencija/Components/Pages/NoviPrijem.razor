@@ -1,0 +1,44 @@
+﻿@page "/NoviPrijem"
+@using Microsoft.EntityFrameworkCore
+@using PumpaEvidencija.Data
+@using PumpaEvidencija.Models
+@inject IDbContextFactory<AppDbContext> DbFactory
+
+<MudText Typo="Typo.h4" Class="mb-4">Novi prijem</MudText>
+
+<MudSelect T="int" Label="Rezervoar" @bind-Value="rezervoarId">
+	@foreach (var r  in rezervoari)
+	{
+		<MudSelectItem Value="@r.Id">@r.Oznaka - @r.Gorivo</MudSelectItem>
+	}
+	</MudSelect>
+
+	<MudSelect T="int" Label="Prevoznik" @bind-Value="prevoznikId">
+		@foreach(var pr in prevoznici)
+	{
+		<MudSelectItem Value="@pr.Id">@pr.Naziv</MudSelectItem>
+	}
+	</MudSelect>
+
+	<MudText>Rezervoar Id: @rezervoarId, Prevoznik Id: @prevoznikId</MudText>
+
+
+
+
+
+@code {
+	List<Rezervoar> rezervoari = new();
+	List<Prevoznik> prevoznici = new();
+
+	int rezervoarId;
+	int prevoznikId;
+
+	protected override async Task OnInitializedAsync()
+	{
+		using var db = await DbFactory.CreateDbContextAsync();
+		rezervoari = await db.Rezervoari.Include(r => r.Pumpa).ToListAsync();
+
+		prevoznici = await db.Prevoznici.ToListAsync();
+	}
+
+}
