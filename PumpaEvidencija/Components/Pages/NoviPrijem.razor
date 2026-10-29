@@ -20,18 +20,30 @@
 	}
 	</MudSelect>
 
+	<MudNumericField T="int" Label="Po otpremnici (l)" @bind-Value="kolicinaOtpremnica"/>
+	<MudNumericField T="int" Label="Izmereno(l)" @bind-Value="kolicinaIzmerena"/>
+
+	<MudText>Razlika: @(kolicinaIzmerena - kolicinaOtpremnica) l</MudText>
+	<MudText Color="@(Math.Abs(RazlikaProcenat()) > 0.5 ? Color.Error : Color.Success)">
+		 Razlika : @(kolicinaIzmerena - kolicinaOtpremnica) l (@RazlikaProcenat() %)
+	</MudText>
+
 	<MudText>Rezervoar Id: @rezervoarId, Prevoznik Id: @prevoznikId</MudText>
 
+	
 
 
-
-
-@code {
+	@code {
 	List<Rezervoar> rezervoari = new();
 	List<Prevoznik> prevoznici = new();
 
 	int rezervoarId;
 	int prevoznikId;
+	int kolicinaOtpremnica;
+	int kolicinaIzmerena;
+
+
+
 
 	protected override async Task OnInitializedAsync()
 	{
@@ -41,4 +53,14 @@
 		prevoznici = await db.Prevoznici.ToListAsync();
 	}
 
+	public double RazlikaProcenat() //racunanje razlike procenta 
+	{
+		int razlika;
+		razlika = kolicinaIzmerena - kolicinaOtpremnica;
+
+		if (kolicinaOtpremnica == 0) return 0;
+
+		razlika = kolicinaIzmerena - kolicinaOtpremnica;
+		return Math.Round((double)razlika / kolicinaOtpremnica * 100, 2);
+	}	
 }
