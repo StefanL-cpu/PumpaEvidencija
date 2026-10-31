@@ -5,23 +5,29 @@
 @* trazim bazu *@
 @inject IDbContextFactory<AppDbContext> DbFactory 
 
-<MudText Typo="Typo.h4" Class="mb-4">Rezervoari</MudText>
+<MudText Typo="Typo.h4" Class="mb-4">Prijemi</MudText>
 
-<MudText>Broj rezervoara: @rezervoari.Count</MudText>
+<MudText>Broj prijema: @prijemi.Count</MudText>
 
-@foreach (var r in rezervoari) // ispisi listu
+@foreach (var p in prijemi) 
 {
-    <MudText>@r.Oznaka - @r.Gorivo (@r.Kapacitet l) - @r.Pumpa?.Naziv</MudText>
+   <MudText>
+        @p.Datum.ToString("dd.MM.yyyy HH:mm") - @p.Rezervoar?.Oznaka - @p.Prevoznik?.Naziv -
+        otpremnica: @p.KolicinaOtpremnica l, izmereno: @p.KolicinaIzmerena l,
+        razlika: @(p.KolicinaIzmerena - p.KolicinaOtpremnica) l @p.Rezervoar?.Pumpa?.Naziv, @p.Rezervoar?.Pumpa?.Grad
+    </MudText>
 }
 
 @code {
-    private List<Rezervoar> rezervoari = new();// lista za podatke iz baze
+    private List<PrijemGoriva> prijemi = new();// lista za podatke iz baze
 
     protected override async Task OnInitializedAsync()//kada se stranica otvori napuni listu
     {
         using var db = await DbFactory.CreateDbContextAsync();//1.konobar
-        rezervoari = await db.Rezervoari                      //2.stavi na tacnu
-            .Include(r => r.Pumpa)                            //3.odnesi u kuhinju
+        prijemi = await db.PrijemiGoriva                      //2.stavi na tacnu
+            .Include(p => p.Rezervoar)
+            .ThenInclude(r => r.Pumpa)
+            .Include(p=> p.Prevoznik)                         //3.odnesi u kuhinju
             .ToListAsync();
         //include ide samo kada hocu podatke iz druge tabele tj kao JOIN,
     }
