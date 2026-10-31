@@ -30,6 +30,8 @@
 
 	<MudText>Rezervoar Id: @rezervoarId, Prevoznik Id: @prevoznikId</MudText>
 
+<MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Sacuvaj">Sačuvaj</MudButton>
+
 	
 
 
@@ -63,4 +65,33 @@
 		razlika = kolicinaIzmerena - kolicinaOtpremnica;
 		return Math.Round((double)razlika / kolicinaOtpremnica * 100, 2);
 	}	
+
+	private async Task Sacuvaj()
+	{
+		if (rezervoarId == 0 || prevoznikId == 0)
+		{
+			return;
+		}
+
+		using var db = await DbFactory.CreateDbContextAsync();
+
+		new PrijemGoriva
+			{
+				RezervoarId = rezervoarId,
+				PrevoznikId = prevoznikId,
+				KolicinaOtpremnica = kolicinaOtpremnica,
+				KolicinaIzmerena = kolicinaIzmerena,
+				Datum = DateTime.Now
+			};
+
+		db.PrijemiGoriva.Add(new PrijemGoriva
+			{
+				RezervoarId = rezervoarId,
+				PrevoznikId = prevoznikId,
+				KolicinaOtpremnica = kolicinaOtpremnica,
+				KolicinaIzmerena = kolicinaIzmerena,
+				Datum = DateTime.Now
+			});
+			await db.SaveChangesAsync();
+	}
 }
