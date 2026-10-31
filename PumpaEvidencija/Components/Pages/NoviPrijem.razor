@@ -3,13 +3,14 @@
 @using PumpaEvidencija.Data
 @using PumpaEvidencija.Models
 @inject IDbContextFactory<AppDbContext> DbFactory
+@inject ISnackbar Snackbar
 
 <MudText Typo="Typo.h4" Class="mb-4">Novi prijem</MudText>
 
 <MudSelect T="int" Label="Rezervoar" @bind-Value="rezervoarId">
 	@foreach (var r  in rezervoari)
 	{
-		<MudSelectItem Value="@r.Id">@r.Oznaka - @r.Gorivo</MudSelectItem>
+		<MudSelectItem Value="@r.Id">@r.Pumpa?.Naziv (@r.Pumpa?.Grad) - @r.Oznaka - @r.Gorivo</MudSelectItem>
 	}
 	</MudSelect>
 
@@ -30,9 +31,13 @@
 
 	<MudText>Rezervoar Id: @rezervoarId, Prevoznik Id: @prevoznikId</MudText>
 
+<MudDatePicker Label="Datum prijema" @bind-Date="datum"></MudDatePicker>
+<MudTimePicker Label="Vreme prijema" @bind-Time="vreme"></MudTimePicker>
+<MudTextField Label="brojOtpremnice" @bind-Value="brojOtpremnice"/>
+<MudTextField Label="vozac" @bind-Value="vozac"/>
+
 <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Sacuvaj">Sačuvaj</MudButton>
 
-	
 
 
 	@code {
@@ -43,6 +48,10 @@
 	int prevoznikId;
 	int kolicinaOtpremnica;
 	int kolicinaIzmerena;
+	DateTime? datum;
+	string brojOtpremnice = "";
+	string vozac = "";
+	TimeSpan? vreme;
 
 
 
@@ -70,19 +79,14 @@
 	{
 		if (rezervoarId == 0 || prevoznikId == 0)
 		{
+			Snackbar.Add("Izaberi rezervoar i prevoznika!", Severity.Warning);
 			return;
 		}
 
-		using var db = await DbFactory.CreateDbContextAsync();
+		DateTime d = datum?.Date ?? DateTime.Today;
+		TimeSpan v = vreme ?? DateTime.Now.TimeOfDay;
 
-		new PrijemGoriva
-			{
-				RezervoarId = rezervoarId,
-				PrevoznikId = prevoznikId,
-				KolicinaOtpremnica = kolicinaOtpremnica,
-				KolicinaIzmerena = kolicinaIzmerena,
-				Datum = DateTime.Now
-			};
+		using var db = await DbFactory.CreateDbContextAsync();
 
 		db.PrijemiGoriva.Add(new PrijemGoriva
 			{
@@ -90,8 +94,12 @@
 				PrevoznikId = prevoznikId,
 				KolicinaOtpremnica = kolicinaOtpremnica,
 				KolicinaIzmerena = kolicinaIzmerena,
-				Datum = DateTime.Now
+				Datum = d + v,
+				BrojOtpremnice = brojOtpremnice,
+				Vozac = vozac,
+				
 			});
-			await db.SaveChangesAsync();
+		await db.SaveChangesAsync();
+		Snackbar.Add("Prijem sačuvan", Severity.Success);//message box za ispis
 	}
 }
