@@ -9,14 +9,32 @@
 
 <MudText>Broj prijema: @prijemi.Count</MudText>
 
-@foreach (var p in prijemi) 
-{
-   <MudText>
-        @p.Datum.ToString("dd.MM.yyyy HH:mm") - @p.Rezervoar?.Oznaka - @p.Prevoznik?.Naziv -
-        otpremnica: @p.KolicinaOtpremnica l, izmereno: @p.KolicinaIzmerena l,
-        razlika: @(p.KolicinaIzmerena - p.KolicinaOtpremnica) l @p.Rezervoar?.Pumpa?.Naziv, @p.Rezervoar?.Pumpa?.Grad
-    </MudText>
-}
+<MudTable Items="prijemi" Hover="true" Striped="true">
+    <HeaderContent>
+        <MudTh>Datum</MudTh>
+        <MudTh>Pumpa</MudTh>
+        <MudTh>Rezervoar</MudTh>
+        <MudTh>Prevoznik</MudTh>
+        <MudTh>Gorivo</MudTh>
+        <MudTh>Po otpremnici (l)</MudTh>
+        <MudTh>Izmereno (l)</MudTh>
+        <MudTh>Razlika (l)</MudTh>
+        <MudTh>Broj otpremnice</MudTh>
+        <MudTh>Vozač</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd>@context.Datum.ToString("dd.MM.yyyy HH:mm")</MudTd>
+        <MudTd>@context.Rezervoar?.Pumpa?.Naziv</MudTd>
+        <MudTd>@context.Rezervoar?.Oznaka</MudTd>
+        <MudTd>@context.Prevoznik?.Naziv</MudTd>
+        <MudTd>@context.Rezervoar?.Gorivo</MudTd>
+        <MudTd>@context.KolicinaOtpremnica</MudTd>
+        <MudTd>@context.KolicinaIzmerena</MudTd>
+        <MudTd>@(context.KolicinaIzmerena - context.KolicinaOtpremnica)</MudTd>
+        <MudTd>@context.BrojOtpremnice</MudTd>
+        <MudTd>@context.Vozac</MudTd>
+    </RowTemplate>
+</MudTable>
 
 @code {
     private List<PrijemGoriva> prijemi = new();// lista za podatke iz baze
