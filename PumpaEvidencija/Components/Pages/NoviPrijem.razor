@@ -104,6 +104,13 @@
 		await db.SaveChangesAsync();
 		Snackbar.Add("Prijem sačuvan", Severity.Success);//message box za ispis
 
+		kolicinaIzmerena = 0;
+		kolicinaOtpremnica = 0;
+		vozac = "";
+		datum = null;
+		vreme = null;
+		prevoznikNaziv = "";
+
 	}
 
 	private Task<IEnumerable<string>> TraziPrevoznike(string tekst, CancellationToken token)
