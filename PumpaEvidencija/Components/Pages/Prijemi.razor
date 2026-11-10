@@ -21,6 +21,7 @@
         <MudTh>Razlika (l)</MudTh>
         <MudTh>Broj otpremnice</MudTh>
         <MudTh>Vozač</MudTh>
+		<MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd>@context.Datum.ToString("dd.MM.yyyy HH:mm")</MudTd>
@@ -33,6 +34,10 @@
         <MudTd>@(context.KolicinaIzmerena - context.KolicinaOtpremnica)</MudTd>
         <MudTd>@context.BrojOtpremnice</MudTd>
         <MudTd>@context.Vozac</MudTd>
+		<MudTd>
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                            OnClick="@(() => Obrisi(context.Id))"/>
+        </MudTd>
     </RowTemplate>
 </MudTable>
 
@@ -41,12 +46,33 @@
 
     protected override async Task OnInitializedAsync()//kada se stranica otvori napuni listu
     {
-        using var db = await DbFactory.CreateDbContextAsync();//1.konobar
-        prijemi = await db.PrijemiGoriva                      //2.stavi na tacnu
+        await UcitajPrijeme();
+    }
+
+    //deo za dugme za brisanje prijema
+    private async Task UcitajPrijeme()
+    {
+        using var db = await DbFactory.CreateDbContextAsync();
+        prijemi = await db.PrijemiGoriva
             .Include(p => p.Rezervoar)
             .ThenInclude(r => r.Pumpa)
-            .Include(p=> p.Prevoznik)                         //3.odnesi u kuhinju
+            .Include(p => p.Prevoznik)       
             .ToListAsync();
-        //include ide samo kada hocu podatke iz druge tabele tj kao JOIN,
     }
+
+    private async Task Obrisi(int id)
+    {
+        using var db = await DbFactory.CreateDbContextAsync();
+
+        var prijem = await db.PrijemiGoriva.FindAsync(id);
+        if (prijem != null)
+        {
+            db.PrijemiGoriva.Remove(prijem);
+        }
+        await db.SaveChangesAsync();
+        await UcitajPrijeme();
+
+    }
+
+
 }
