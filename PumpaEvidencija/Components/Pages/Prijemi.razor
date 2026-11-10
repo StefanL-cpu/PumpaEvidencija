@@ -68,9 +68,10 @@
         if (prijem != null)
         {
             db.PrijemiGoriva.Remove(prijem);
+            await db.SaveChangesAsync();
+            await UcitajPrijeme();
         }
-        await db.SaveChangesAsync();
-        await UcitajPrijeme();
+        
 
     }
 

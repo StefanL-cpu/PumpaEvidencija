@@ -14,12 +14,7 @@
 	}
 	</MudSelect>
 
-	<MudSelect T="int" Label="Prevoznik" @bind-Value="prevoznikId">
-		@foreach(var pr in prevoznici)
-	{
-		<MudSelectItem Value="@pr.Id">@pr.Naziv</MudSelectItem>
-	}
-	</MudSelect>
+	<MudAutocomplete T="string" Label="Prevoznik" @bind-Value="prevoznikNaziv" SearchFunc="TraziPrevoznike" CoerceValue="true"/>
 
 	<MudNumericField T="int" Label="Po otpremnici (l)" @bind-Value="kolicinaOtpremnica"/>
 	<MudNumericField T="int" Label="Izmereno(l)" @bind-Value="kolicinaIzmerena"/>
@@ -29,7 +24,6 @@
 		 Razlika : @(kolicinaIzmerena - kolicinaOtpremnica) l (@RazlikaProcenat() %)
 	</MudText>
 
-	<MudText>Rezervoar Id: @rezervoarId, Prevoznik Id: @prevoznikId</MudText>
 
 <MudDatePicker Label="Datum prijema" @bind-Date="datum"></MudDatePicker>
 <MudTimePicker Label="Vreme prijema" @bind-Time="vreme"></MudTimePicker>
@@ -45,7 +39,7 @@
 	List<Prevoznik> prevoznici = new();
 
 	int rezervoarId;
-	int prevoznikId;
+	string prevoznikNaziv = "";
 	int kolicinaOtpremnica;
 	int kolicinaIzmerena;
 	DateTime? datum;
@@ -77,7 +71,7 @@
 
 	private async Task Sacuvaj()
 	{
-		if (rezervoarId == 0 || prevoznikId == 0)
+		if (rezervoarId == 0 || string.IsNullOrWhiteSpace(prevoznikNaziv))
 		{
 			Snackbar.Add("Izaberi rezervoar i prevoznika!", Severity.Warning);
 			return;
@@ -88,18 +82,39 @@
 
 		using var db = await DbFactory.CreateDbContextAsync();
 
+		var prevoznik = await db.Prevoznici.FirstOrDefaultAsync(p => p.Naziv == prevoznikNaziv);
+		if (prevoznik == null)
+		{
+			prevoznik = new Prevoznik { Naziv = prevoznikNaziv };
+			db.Prevoznici.Add(prevoznik);
+			await db.SaveChangesAsync();
+		}
+
 		db.PrijemiGoriva.Add(new PrijemGoriva
 			{
 				RezervoarId = rezervoarId,
-				PrevoznikId = prevoznikId,
+				PrevoznikId = prevoznik.Id,
 				KolicinaOtpremnica = kolicinaOtpremnica,
 				KolicinaIzmerena = kolicinaIzmerena,
 				Datum = d + v,
 				BrojOtpremnice = brojOtpremnice,
 				Vozac = vozac,
-				
+
 			});
 		await db.SaveChangesAsync();
 		Snackbar.Add("Prijem sačuvan", Severity.Success);//message box za ispis
+
+	}
+
+	private Task<IEnumerable<string>> TraziPrevoznike(string tekst, CancellationToken token)
+	{
+		var nazivi = prevoznici.Select(p => p.Naziv);
+
+		if (string.IsNullOrWhiteSpace(tekst))
+		{
+			return Task.FromResult(nazivi);
+		}
+
+		return Task.FromResult(nazivi.Where(n=> n.Contains(tekst, StringComparison.OrdinalIgnoreCase)));
 	}
 }
