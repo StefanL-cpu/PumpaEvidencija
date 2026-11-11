@@ -5,122 +5,169 @@
 @inject IDbContextFactory<AppDbContext> DbFactory
 @inject ISnackbar Snackbar
 
-<MudText Typo="Typo.h4" Class="mb-4">Novi prijem</MudText>
 
-<MudSelect T="int" Label="Rezervoar" @bind-Value="rezervoarId">
-	@foreach (var r  in rezervoari)
-	{
-		<MudSelectItem Value="@r.Id">@r.Pumpa?.Naziv (@r.Pumpa?.Grad) - @r.Oznaka - @r.Gorivo</MudSelectItem>
-	}
-	</MudSelect>
+<MudContainer MaxWidth="MaxWidth.Medium" Class="d-flex align-center justify-center" Style="min-height: 85vh;">
+    <MudPaper Elevation="2" Class="pa-8 rounded-xl w-100" Style="background-color: var(--mud-palette-background-grey);">
+        
+        
+        <div class="d-flex align-center justify-space-between mb-6">
+            <div>
+                <MudText Typo="Typo.h4" Color="Color.Primary" Class="fw-bold">Novi prijem goriva</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Default">Evidentiranje isporuke i kontrola količina goriva u rezervoaru</MudText>
+            </div>
+            <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Large" Color="Color.Primary" />
+        </div>
+        
+        <MudDivider Class="mb-6" />
 
-	<MudAutocomplete T="string" Label="Prevoznik" @bind-Value="prevoznikNaziv" SearchFunc="TraziPrevoznike" CoerceValue="true"/>
+        <MudGrid Spacing="3">
+            <!-- Rezervoar -->
+            <MudItem xs="12" sm="6">
+                <MudSelect T="int" Label="Rezervoar" @bind-Value="rezervoarId" Variant="Variant.Outlined" AnchorOrigin="Origin.BottomCenter" Margin="Margin.Dense">
+                    @foreach (var r in rezervoari)
+                    {
+                        <MudSelectItem T="int" Value="@r.Id">@r.Pumpa?.Naziv (@r.Pumpa?.Grad) - @r.Oznaka - @r.Gorivo</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
 
-	<MudNumericField T="int" Label="Po otpremnici (l)" @bind-Value="kolicinaOtpremnica"/>
-	<MudNumericField T="int" Label="Izmereno(l)" @bind-Value="kolicinaIzmerena"/>
+            <!-- Prevoznik -->
+            <MudItem xs="12" sm="6">
+                <MudAutocomplete T="string" Label="Prevoznik" @bind-Value="prevoznikNaziv" SearchFunc="TraziPrevoznike" Variant="Variant.Outlined" CoerceValue="true" Margin="Margin.Dense" />
+            </MudItem>
 
-	<MudText>Razlika: @(kolicinaIzmerena - kolicinaOtpremnica) l</MudText>
-	<MudText Color="@(Math.Abs(RazlikaProcenat()) > 0.5 ? Color.Error : Color.Success)">
-		 Razlika : @(kolicinaIzmerena - kolicinaOtpremnica) l (@RazlikaProcenat() %)
-	</MudText>
+            <!-- Količina po otpremnici -->
+            <MudItem xs="12" sm="6">
+                <MudNumericField T="int" Label="Po otpremnici (l)" @bind-Value="kolicinaOtpremnica" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudItem>
 
+            <!-- Izmerena količina -->
+            <MudItem xs="12" sm="6">
+                <MudNumericField T="int" Label="Izmereno (l)" @bind-Value="kolicinaIzmerena" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudItem>
 
-<MudDatePicker Label="Datum prijema" @bind-Date="datum"></MudDatePicker>
-<MudTimePicker Label="Vreme prijema" @bind-Time="vreme"></MudTimePicker>
-<MudTextField Label="Broj otpremnice" @bind-Value="brojOtpremnice"/>
-<MudTextField Label="Vozac" @bind-Value="vozac"/>
+            <!-- Datum prijema -->
+            <MudItem xs="12" sm="6">
+                <MudDatePicker Label="Datum prijema" @bind-Date="datum" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudItem>
 
-<MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Sacuvaj">Sačuvaj</MudButton>
+            <!-- Vreme prijema -->
+            <MudItem xs="12" sm="6">
+                <MudTimePicker Label="Vreme prijema" @bind-Time="vreme" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudItem>
 
+            <!-- Broj otpremnice -->
+            <MudItem xs="12" sm="6">
+                <MudTextField Label="Broj otpremnice" @bind-Value="brojOtpremnice" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudItem>
 
+            <!-- Vozač -->
+            <MudItem xs="12" sm="6">
+                <MudTextField Label="Vozač" @bind-Value="vozac" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudItem>
 
-	@code {
-	List<Rezervoar> rezervoari = new();
-	List<Prevoznik> prevoznici = new();
+            <!-- Alert za razliku -->
+            <MudItem xs="12" Class="mt-2">
+                <MudAlert Severity="@(Math.Abs(RazlikaProcenat()) > 0.5 ? Severity.Error : Severity.Success)" Variant="Variant.Filled" Dense="true" Class="rounded-lg">
+                    Razlika: @(kolicinaIzmerena - kolicinaOtpremnica) l (@RazlikaProcenat() %)
+                </MudAlert>
+            </MudItem>
 
-	int rezervoarId;
-	string prevoznikNaziv = "";
-	int kolicinaOtpremnica;
-	int kolicinaIzmerena;
-	DateTime? datum;
-	string brojOtpremnice = "";
-	string vozac = "";
-	TimeSpan? vreme;
+            <!-- Dugme za čuvanje -->
+            <MudItem xs="12" Class="d-flex justify-end mt-4">
+                <MudButton Variant="Variant.Filled" 
+                           Color="Color.Primary" 
+                           Size="Size.Large" 
+                           StartIcon="@Icons.Material.Filled.Save" 
+                           OnClick="Sacuvaj" 
+                           Class="px-6 py-3 rounded-lg">
+                    Sačuvaj prijem
+                </MudButton>
+            </MudItem>
+        </MudGrid>
 
+    </MudPaper>
+</MudContainer>
 
+@code {
+    List<Rezervoar> rezervoari = new();
+    List<Prevoznik> prevoznici = new();
 
+    int rezervoarId;
+    string prevoznikNaziv = "";
+    int kolicinaOtpremnica;
+    int kolicinaIzmerena;
+    DateTime? datum;
+    string brojOtpremnice = "";
+    string vozac = "";
+    TimeSpan? vreme;
 
-	protected override async Task OnInitializedAsync()
-	{
-		using var db = await DbFactory.CreateDbContextAsync();
-		rezervoari = await db.Rezervoari.Include(r => r.Pumpa).ToListAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = await DbFactory.CreateDbContextAsync();
+        rezervoari = await db.Rezervoari.Include(r => r.Pumpa).ToListAsync();
+        prevoznici = await db.Prevoznici.ToListAsync();
+    }
 
-		prevoznici = await db.Prevoznici.ToListAsync();
-	}
+    public double RazlikaProcenat() 
+    {
+        int razlika = kolicinaIzmerena - kolicinaOtpremnica;
+        if (kolicinaOtpremnica == 0) return 0;
+        return Math.Round((double)razlika / kolicinaOtpremnica * 100, 2);
+    }    
 
-	public double RazlikaProcenat() //racunanje razlike procenta 
-	{
-		int razlika;
-		razlika = kolicinaIzmerena - kolicinaOtpremnica;
+    private async Task Sacuvaj()
+    {
+        if (rezervoarId == 0 || string.IsNullOrWhiteSpace(prevoznikNaziv))
+        {
+            Snackbar.Add("Izaberi rezervoar i prevoznika!", Severity.Warning);
+            return;
+        }
 
-		if (kolicinaOtpremnica == 0) return 0;
+        DateTime d = datum?.Date ?? DateTime.Today;
+        TimeSpan v = vreme ?? DateTime.Now.TimeOfDay;
 
-		razlika = kolicinaIzmerena - kolicinaOtpremnica;
-		return Math.Round((double)razlika / kolicinaOtpremnica * 100, 2);
-	}	
+        using var db = await DbFactory.CreateDbContextAsync();
 
-	private async Task Sacuvaj()
-	{
-		if (rezervoarId == 0 || string.IsNullOrWhiteSpace(prevoznikNaziv))
-		{
-			Snackbar.Add("Izaberi rezervoar i prevoznika!", Severity.Warning);
-			return;
-		}
+        var prevoznik = await db.Prevoznici.FirstOrDefaultAsync(p => p.Naziv == prevoznikNaziv);
+        if (prevoznik == null)
+        {
+            prevoznik = new Prevoznik { Naziv = prevoznikNaziv };
+            db.Prevoznici.Add(prevoznik);
+            await db.SaveChangesAsync();
+        }
 
-		DateTime d = datum?.Date ?? DateTime.Today;
-		TimeSpan v = vreme ?? DateTime.Now.TimeOfDay;
+        db.PrijemiGoriva.Add(new PrijemGoriva
+        {
+            RezervoarId = rezervoarId,
+            PrevoznikId = prevoznik.Id,
+            KolicinaOtpremnica = kolicinaOtpremnica,
+            KolicinaIzmerena = kolicinaIzmerena,
+            Datum = d + v,
+            BrojOtpremnice = brojOtpremnice,
+            Vozac = vozac,
+        });
+        
+        await db.SaveChangesAsync();
+        Snackbar.Add("Prijem uspešno sačuvan!", Severity.Success);
 
-		using var db = await DbFactory.CreateDbContextAsync();
+        rezervoarId = 0;
+        kolicinaIzmerena = 0;
+        kolicinaOtpremnica = 0;
+        vozac = "";
+        datum = null;
+        vreme = null;
+        prevoznikNaziv = "";
+        brojOtpremnice = "";
+    }
 
-		var prevoznik = await db.Prevoznici.FirstOrDefaultAsync(p => p.Naziv == prevoznikNaziv);
-		if (prevoznik == null)
-		{
-			prevoznik = new Prevoznik { Naziv = prevoznikNaziv };
-			db.Prevoznici.Add(prevoznik);
-			await db.SaveChangesAsync();
-		}
-
-		db.PrijemiGoriva.Add(new PrijemGoriva
-			{
-				RezervoarId = rezervoarId,
-				PrevoznikId = prevoznik.Id,
-				KolicinaOtpremnica = kolicinaOtpremnica,
-				KolicinaIzmerena = kolicinaIzmerena,
-				Datum = d + v,
-				BrojOtpremnice = brojOtpremnice,
-				Vozac = vozac,
-
-			});
-		await db.SaveChangesAsync();
-		Snackbar.Add("Prijem sačuvan", Severity.Success);//message box za ispis
-
-		kolicinaIzmerena = 0;
-		kolicinaOtpremnica = 0;
-		vozac = "";
-		datum = null;
-		vreme = null;
-		prevoznikNaziv = "";
-
-	}
-
-	private Task<IEnumerable<string>> TraziPrevoznike(string tekst, CancellationToken token)
-	{
-		var nazivi = prevoznici.Select(p => p.Naziv);
-		if (string.IsNullOrWhiteSpace(tekst))
-		{
-			return Task.FromResult(nazivi);
-		}
-
-		return Task.FromResult(nazivi.Where(n=> n.Contains(tekst, StringComparison.OrdinalIgnoreCase)));
-	}
+    private Task<IEnumerable<string>> TraziPrevoznike(string tekst, CancellationToken token)
+    {
+        var nazivi = prevoznici.Select(p => p.Naziv);
+        if (string.IsNullOrWhiteSpace(tekst))
+        {
+            return Task.FromResult(nazivi);
+        }
+        return Task.FromResult(nazivi.Where(n => n.Contains(tekst, StringComparison.OrdinalIgnoreCase)));
+    }
 }
