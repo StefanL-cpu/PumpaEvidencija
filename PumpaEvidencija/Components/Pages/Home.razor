@@ -1,6 +1,55 @@
 ﻿@page "/"
 
-<MudText Typo="Typo.h4" Class="mb-4">Dobrodošao!</MudText>
-<MudText Typo="Typo.h4" Class="mb-4">
-	Stranica koja sluzi za prijem goriva
-</MudText>
+<PageTitle>Početna | Evidencija Goriva</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="d-flex flex-column align-center justify-center" Style="min-height: 85vh;">
+    
+    <!-- Centralna kartica / kontejner -->
+    <div class="text-center pa-8 rounded-xl fade-in-element" style="max-width: 600px;">
+        
+        <img src="images/Pumpa.png" alt="Pumpa" style="width: 220px; height: auto;" class="mb-4" />
+        
+    </div>
+
+        <!-- Naslov i Podnaslov -->
+        <MudText Typo="Typo.h3" Color="Color.Primary" Class="fw-bold mb-2" Style="letter-spacing: -0.5px;">
+            Evidencija unosa goriva
+        </MudText>
+        
+        <MudText Typo="Typo.subtitle1" Color="Color.Default" Class="mb-8" Style="font-weight: 400; opacity: 0.8;">
+            Sistem za praćenje isporuka i kontrolu rezervoara.
+        </MudText>
+
+        <!-- Akciono dugme za brzi prelazak na novu formu -->
+        <MudButton Variant="Variant.Filled" 
+                   Color="Color.Primary" 
+                   Size="Size.Large" 
+                   Href="/NoviPrijem" 
+                   StartIcon="@Icons.Material.Filled.Add" 
+                   Class="px-8 py-3 rounded-lg shadow-md"
+                   Style="text-transform: none; font-weight: 600; font-size: 1.05rem;">
+            Novi prijem
+        </MudButton>
+
+</MudContainer>
+
+<style>
+    /* Suptilna animacija pojavljivanja pri učitavanju */
+    .fade-in-element {
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .tanker-icon-wrapper {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .tanker-icon-wrapper:hover {
+        transform: translateY(-5px);
+        transform: translateX(-4px);
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
