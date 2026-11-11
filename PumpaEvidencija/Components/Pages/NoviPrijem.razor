@@ -116,7 +116,6 @@
 	private Task<IEnumerable<string>> TraziPrevoznike(string tekst, CancellationToken token)
 	{
 		var nazivi = prevoznici.Select(p => p.Naziv);
-
 		if (string.IsNullOrWhiteSpace(tekst))
 		{
 			return Task.FromResult(nazivi);
